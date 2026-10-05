@@ -72,6 +72,13 @@ Raw records contain hashes rather than every generated database. Regenerate a tr
 
 Compare semantic fields, raw instance hashes, seeds, statuses, denominators, and witness observations. Wall-clock durations and platform metadata will differ; complete JSON files need not be byte-identical. Runtime drift may also change SQL behavior or resource-limit outcomes, which must be disclosed rather than normalized away.
 
+Writing the same in-memory witness with the same runtime produces identical UTF-8
+bundle bytes without platform newline translation. This preserves embedded
+SQL/TEXT line endings; it does not promise byte identity across runtime versions.
+The serialized witness must fit the replay reader's 16,000,000-byte limit.
+Oversized witness export raises an error before creating the bundle directory,
+even if the database and query output satisfy their separate limits.
+
 ## Metrics and reporting rules
 
 Report mutant detected family-runs over all scheduled family-runs for each method, and distinct detected families over selected families. Also report per-family results, control mismatches, inconclusive comparisons, completed evaluations, the full budget, and the catalog/version. First-hit trial is an ordered position within a fixed budget, not a time-to-detection measurement.

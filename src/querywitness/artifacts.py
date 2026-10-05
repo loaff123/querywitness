@@ -275,9 +275,16 @@ def render_report(value):
 
 def write_bundle(value,destination):
     verify_witness(value);destination=Path(destination)
+    # A successful export must fit the same byte bound enforced by our readers.
+    # Escaped strings and repeated observations can exceed it even when every
+    # individual schema value and query result is within its own limits.
+    payload=(json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+'\n').encode('utf-8')
+    if len(payload)>MAX_JSON_BYTES:
+        raise ValueError(f'Witness JSON exceeds {MAX_JSON_BYTES} bytes; no bundle was written')
     # Exclusive directory creation makes accidental input replacement impossible.
     destination.mkdir(parents=True,exist_ok=False)
-    (destination/'witness.json').write_text(json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf-8')
-    (destination/'fixture.sql').write_text(sql_fixture(value),encoding='utf-8')
-    (destination/'report.html').write_text(render_report(value),encoding='utf-8')
+    # Binary writes preserve embedded SQL/TEXT newlines on every platform.
+    (destination/'witness.json').write_bytes(payload)
+    (destination/'fixture.sql').write_bytes(sql_fixture(value).encode('utf-8'))
+    (destination/'report.html').write_bytes(render_report(value).encode('utf-8'))
     return destination

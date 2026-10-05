@@ -33,6 +33,11 @@ jobs:
         run: python -m pip install dist/*.whl
       - name: Run unit and adversarial tests against the installed package
         run: python -m unittest discover -s tests -v
+      - name: Verify source distribution includes its complete test suite
+        run: |
+          python -c "import glob, tarfile; tarfile.open(glob.glob('dist/*.tar.gz')[0]).extractall('sdist-test')"
+          cd sdist-test/querywitness-*
+          python -m unittest discover -s tests -v
       - name: Validate static explorer generator and navigation
         run: |
           python -m unittest discover -s site -p test_build_demo.py -v
