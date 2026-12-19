@@ -23,7 +23,7 @@ organizationally independent. SQLGlot also supplies QueryWitness's parser.
 - [Frozen 55-case pack](../benchmarks/sqlglot-regression-v1/cohort/evaluation-cases.json)
 - [All source fixtures and actual parent/fixed outputs](../benchmarks/sqlglot-regression-v1/cohort/source-pool.json)
 - [Complete admission/exclusion ledger](../benchmarks/sqlglot-regression-v1/cohort/admission-ledger.json)
-- [Per-task, per-seed results in the public evidence archive](https://querywitness.lyczz.chatgpt.site/downloads/sqlglot-regression-v1-evidence.zip)
+- [Per-task, per-seed results in the public evidence archive](https://loaff123.github.io/querywitness/downloads/sqlglot-regression-v1-evidence.zip) ([alternate download](https://querywitness.lyczz.chatgpt.site/downloads/sqlglot-regression-v1-evidence.zip))
 - [Public raw evidence and checksums](../benchmarks/sqlglot-regression-v1/evidence.json)
 
 All 42,240 recorded instances were independently replayed with a standard-library

@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('build_demo', ROOT / 'scripts/build_demo.py')
@@ -47,11 +48,25 @@ class ExplorerTests(unittest.TestCase):
                          (self.benchmark / 'witnesses/count_nullable/witness.json').read_bytes())
         self.assertEqual((out / 'downloads/summary.json').read_bytes(),
                          (self.benchmark / 'summary.json').read_bytes())
+        archive = 'downloads/sqlglot-regression-v1-evidence.zip'
+        self.assertIn(f'href="{archive}" download', html)
+        self.assertEqual((out / archive).read_bytes(), builder.SQLGLOT_ARCHIVE.read_bytes())
         self.assertEqual(witness['comparison']['status'], 'mismatch')
         self.assertTrue((out / 'favicon.svg').is_file())
         self.assertTrue((out / 'app.js').is_file())
         # A deliberate rebuild only replaces previously generated output.
         builder.build_site(self.benchmark, self.catalog, out)
+
+    def test_refuses_corrupt_sqlglot_archive(self):
+        archive = self.root / builder.SQLGLOT_ARCHIVE.name
+        shutil.copyfile(builder.SQLGLOT_ARCHIVE, archive)
+        with archive.open('r+b') as stream:
+            stream.write(b'XX')
+        out = self.root / 'bad-archive'
+        with patch.object(builder, 'SQLGLOT_ARCHIVE', archive):
+            with self.assertRaisesRegex(ValueError, 'SQLGlot.*checksum'):
+                builder.build_site(self.benchmark, self.catalog, out)
+        self.assertFalse(out.exists())
 
     def test_badge_uses_current_package_version_not_frozen_benchmark(self):
         from querywitness import __version__

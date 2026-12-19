@@ -19,6 +19,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / 'site'
 QUERY_AWARE_DEMO = ROOT / 'benchmarks/query-aware-demo'
+SQLGLOT_ARCHIVE = TEMPLATES / 'sqlglot-regression-v1-evidence.zip'
 MARKER = '.querywitness-generated'
 REPO = 'https://github.com/loaff123/querywitness'
 # Match pyproject.toml's dynamic version source without importing dependencies.
@@ -249,6 +250,13 @@ def build_site(benchmark, catalog_path, output):
         shutil.copytree(QUERY_AWARE_DEMO, staged / 'query-aware-example')
         downloads = staged / 'downloads'
         downloads.mkdir()
+        evidence = read_json(ROOT / 'benchmarks/sqlglot-regression-v1/evidence.json')
+        archive = downloads / SQLGLOT_ARCHIVE.name
+        shutil.copyfile(SQLGLOT_ARCHIVE, archive)
+        with archive.open('rb') as stream:
+            checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+        if archive.stat().st_size != evidence['bytes'] or checksum != evidence['sha256']:
+            raise ValueError('SQLGlot evidence archive size or checksum mismatch')
         for filename in ('summary.json', 'manifest.json', 'REPORT.md'):
             if (benchmark / filename).is_file():
                 shutil.copyfile(benchmark / filename, downloads / filename)
