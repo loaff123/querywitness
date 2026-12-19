@@ -6,7 +6,11 @@ QueryWitness is a local Python CLI and library for bounded differential testing 
 
 **No counterexample within a budget is not a proof of equivalence.** A witness establishes an observed difference under the recorded schema, SQLite runtime, and comparison policy. It does not establish which query matches your intended requirement.
 
-[Open the public counterexample explorer](https://querywitness.lyczz.chatgpt.site) to inspect the recorded examples and download exact replay bundles. The static demo executes no uploaded SQL.
+**[Explore 12 SQL counterexamples](https://loaff123.github.io/querywitness/)** · [Alternate site](https://querywitness.lyczz.chatgpt.site)
+
+[Compare `COUNT(x)` and `COUNT(*)`](https://loaff123.github.io/querywitness/#family-count_nullable) on a single row containing `NULL`. The explorer shows recorded results and lets you download the files for local replay. It does not run submitted SQL.
+
+[查看 SQL 反例](https://loaff123.github.io/querywitness/#family-count_nullable) · 一行 `NULL` 就能让两种计数方式得到不同结果。页面展示预先运行的结果，可下载样例在本地复现。
 
 ## Quick start
 
